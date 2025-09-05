@@ -1,0 +1,23 @@
+post_install() {
+    if [ "$(getent group polkitd | cut -d ":" -f 3)" != "27" ]; then
+        groupadd -fg 27 polkitd
+    fi
+    if [ "$(getent passwd polkitd | cut -d ":" -f 3)" != "27" ]; then
+        useradd  -c "PolicyKit Daemon Owner" \
+                 -d /etc/polkit-1             \
+                 -u 27                        \
+                 -g polkitd                   \
+                 -s /bin/false                \
+                 polkitd
+
+    fi
+}
+
+post_upgrade() {
+    post_install
+}
+
+post_remove() {
+    groupdel polkitd 2>/dev/null || true
+    userdel polkitd 2>/dev/null  || true
+}
